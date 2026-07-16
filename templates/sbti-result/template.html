@@ -1,805 +1,139 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我的 SBTI 人格：【{{PERSONALITY_CODE}}】{{PERSONALITY_NAME}}</title>
-  <meta name="description" content="{{OPENING_LINE}} — 匹配度 {{MATCH_PERCENT}}%。30 题 × 15 维度 × 27 种赛博人格，来测测你的！" />
-  <meta property="og:title" content="我的 SBTI 赛博人格：【{{PERSONALITY_CODE}}】{{PERSONALITY_NAME}}" />
-  <meta property="og:description" content="{{OPENING_LINE}} — 匹配度 {{MATCH_PERCENT}}%" />
-  <meta property="og:image" content="data:image/webp;base64,{{AVATAR_BASE64}}" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f0e7">
+  <title>AI 敌蜜契合度测试</title>
+  <meta name="description" content="12 轮对话，测出最懂你的 AI 和最容易跟你互相翻白眼的敌蜜。">
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Serif+SC:wght@600;700;900&display=swap');
+
     :root {
-      --bg: #f6faf6;
-      --surface: #ffffff;
-      --surface-2: #f2f7f3;
-      --border: #dbe8dd;
-      --text: #1e2a22;
-      --text-2: #3a4a3e;
-      --text-3: #6a786f;
-      --text-4: #9aa69e;
-      --accent: #4d6a53;
-      --accent-light: #8fb896;
-      --accent-bg: #edf6ef;
-      --bar-track: #edf6ef;
-      --green: #10b981;
-      --green-text: #047857;
-      --amber: #fbbf24;
-      --amber-text: #d97706;
-      --red: #f87171;
-      --red-text: #ef4444;
-      --font: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      --paper:#f4f0e7; --paper-2:#ebe5d8; --ink:#191816; --muted:#766f64;
+      --line:#cfc6b7; --acid:#dfff3f; --pink:#ff5d8f; --blue:#4357ff;
+      --white:#fffdf8; --shadow:8px 8px 0 #191816; --radius:22px;
+      --serif:"Noto Serif SC","Songti SC",serif; --mono:"DM Mono",monospace;
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--mono);min-height:100vh;overflow-x:hidden}
+    button{font:inherit;color:inherit} .hidden{display:none!important}
+    .grain{position:fixed;inset:0;pointer-events:none;opacity:.16;z-index:99;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
+    .shell{width:min(1080px,100%);margin:0 auto;min-height:100vh;padding:0 22px 60px}
+    .topbar{position:sticky;top:0;z-index:20;height:72px;display:flex;align-items:center;justify-content:space-between;background:rgba(244,240,231,.9);border-bottom:1px solid var(--ink);backdrop-filter:blur(14px)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:500}.brand-mark{width:35px;height:35px;border:2px solid var(--ink);border-radius:10px;background:var(--acid);display:grid;place-items:center;transform:rotate(-4deg);font-size:18px}.brand small{color:var(--muted);font-size:10px}
+    .progress-wrap{display:flex;align-items:center;gap:10px}.progress-track{width:130px;height:9px;border:1px solid var(--ink);border-radius:9px;overflow:hidden;background:var(--white)}.progress-fill{height:100%;width:0;background:var(--pink);transition:width .45s cubic-bezier(.2,.8,.2,1)}.progress-text{font-size:12px;min-width:36px;text-align:right}
+    .screen{animation:enter .5s cubic-bezier(.2,.8,.2,1)}@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-    .page {
-      max-width: 420px;
-      margin: 0 auto;
-      background: var(--surface);
-      min-height: 100vh;
-      box-shadow: 0 0 60px rgba(47, 73, 55, 0.08);
-    }
+    /* HOME */
+    .hero{padding:72px 0 34px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.kicker{font-size:12px;letter-spacing:.12em;color:var(--blue);font-weight:500}.hero h1{font-family:var(--serif);font-size:clamp(48px,7vw,88px);line-height:.96;letter-spacing:-.07em;margin:14px 0 26px}.hero h1 em{font-style:normal;position:relative;z-index:1}.hero h1 em:after{content:"";position:absolute;left:-3%;right:-3%;bottom:2px;height:18px;background:var(--acid);z-index:-1;transform:rotate(-1deg)}
+    .hero-copy{max-width:560px;color:var(--muted);font-size:15px;line-height:1.85}.hero-copy strong{color:var(--ink)}
+    .cta{margin-top:30px;display:inline-flex;align-items:center;gap:16px;border:2px solid var(--ink);background:var(--ink);color:var(--white);padding:16px 22px;border-radius:14px;cursor:pointer;box-shadow:6px 6px 0 var(--pink);transition:.2s}.cta:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--pink)}.cta span{font-size:22px}
+    .stage{position:relative;height:470px}.orbit{position:absolute;inset:14% 8%;border:1px dashed var(--ink);border-radius:50%;animation:spin 28s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .hero-bot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(3deg);width:235px;height:280px;border:2px solid var(--ink);border-radius:34px;background:#ffede1;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;overflow:hidden}.hero-bot:before{content:"";position:absolute;width:150px;height:120px;border:2px solid var(--ink);background:var(--ink);border-radius:28px 28px 34px 34px;top:38px}.hero-bot:after{content:"◕‿◕";position:absolute;color:var(--acid);font-size:32px;top:72px;letter-spacing:5px}.bot-body{position:absolute;width:150px;height:115px;border:2px solid var(--ink);border-radius:45% 45% 20px 20px;background:var(--blue);bottom:-10px}.bot-body:before,.bot-body:after{content:"";position:absolute;width:70px;height:22px;border:2px solid var(--ink);background:var(--pink);top:26px}.bot-body:before{left:-50px;transform:rotate(25deg)}.bot-body:after{right:-50px;transform:rotate(-25deg)}
+    .float-tag{position:absolute;padding:10px 13px;border:1.5px solid var(--ink);background:var(--white);border-radius:12px;font-size:11px;box-shadow:3px 3px 0 var(--ink);animation:bob 3s ease-in-out infinite}.float-tag:nth-child(2){top:5%;left:2%;transform:rotate(-5deg)}.float-tag:nth-child(3){top:13%;right:0;animation-delay:-1s;transform:rotate(5deg)}.float-tag:nth-child(4){bottom:15%;left:0;animation-delay:-2s}.float-tag:nth-child(5){bottom:5%;right:4%;animation-delay:-.5s;background:var(--acid)}@keyframes bob{50%{translate:0 -8px}}
+    .roster{border-top:1px solid var(--ink);padding-top:26px}.section-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:12px;color:var(--muted)}.model-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}.mini-model{border:1px solid var(--line);border-radius:16px;padding:12px 7px;background:rgba(255,253,248,.65);text-align:center;transition:.2s}.mini-model:hover{transform:translateY(-4px);border-color:var(--ink)}.mini-face{width:54px;height:54px;margin:0 auto 8px;border:1.5px solid var(--ink);border-radius:18px;background:var(--c);display:grid;place-items:center;font-size:12px;font-weight:500;position:relative}.mini-face:before{content:"";width:27px;height:15px;border:2px solid var(--ink);border-radius:8px;background:var(--white)}.mini-face:after{content:"••";position:absolute;top:16px;letter-spacing:6px;font-size:9px}.mini-model b{font-size:10px;display:block}.mini-model span{font-size:9px;color:var(--muted)}
 
-    /* ── Avatar Section ── */
-    .avatar-section {
-      position: relative;
-      aspect-ratio: 4 / 3;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-    .avatar-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .avatar-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 50%);
-    }
-    .avatar-info {
-      position: absolute;
-      bottom: 16px;
-      left: 20px;
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-    .avatar-code {
-      font-size: 32px;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-      letter-spacing: -0.5px;
-    }
-    .avatar-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.85);
-      text-shadow: 0 1px 4px rgba(0,0,0,0.3);
-    }
-    .match-badge {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #fff;
-      background: rgba(0,0,0,0.4);
-      backdrop-filter: blur(8px);
-      border-radius: 20px;
-      padding: 5px 14px;
-    }
+    /* QUIZ */
+    .chat{max-width:760px;margin:0 auto;padding:42px 0 100px}.chat-intro{text-align:center;margin-bottom:42px}.chat-intro h2{font-family:var(--serif);font-size:34px;margin:6px}.chat-intro p{color:var(--muted);font-size:12px}.messages{display:flex;flex-direction:column;gap:24px}.msg{display:grid;grid-template-columns:44px 1fr;gap:12px;animation:msg .38s ease both}@keyframes msg{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.avatar{width:42px;height:42px;border:1.5px solid var(--ink);border-radius:14px;background:var(--acid);display:grid;place-items:center;font-size:18px;box-shadow:2px 2px 0 var(--ink)}.bubble{border:1.5px solid var(--ink);background:var(--white);border-radius:0 18px 18px 18px;padding:18px 20px;box-shadow:4px 4px 0 var(--paper-2)}.bubble .meta{font-size:10px;color:var(--blue);margin-bottom:8px}.bubble p{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.65;margin:0}.options{margin-left:56px;display:grid;gap:11px}.option{width:100%;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;text-align:left;padding:14px 16px;border:1.5px solid var(--ink);border-radius:14px;background:transparent;cursor:pointer;transition:.18s;animation:msg .35s ease both}.option:nth-child(2){animation-delay:.06s}.option:nth-child(3){animation-delay:.12s}.option:hover{background:var(--acid);transform:translateX(5px)}.option-letter{width:30px;height:30px;border:1.5px solid var(--ink);border-radius:9px;background:var(--white);display:grid;place-items:center;font-weight:500}.option-arrow{opacity:0;transition:.2s}.option:hover .option-arrow{opacity:1}.option:disabled{opacity:.45;cursor:default}.option.selected{opacity:1;background:var(--ink);color:var(--white);transform:none}.option.selected .option-letter{color:var(--ink);background:var(--acid)}
+    .user-answer{margin-left:56px;display:flex;justify-content:flex-end}.user-answer span{display:block;max-width:80%;padding:12px 16px;background:var(--blue);color:white;border-radius:16px 0 16px 16px;font-size:12px;animation:msg .3s ease}
+    .loading{text-align:center;padding:100px 20px}.loader-face{width:90px;height:75px;margin:0 auto 25px;border:2px solid var(--ink);border-radius:24px;background:var(--ink);color:var(--acid);display:grid;place-items:center;font-size:25px;animation:think 1.1s steps(2) infinite}@keyframes think{50%{transform:rotate(4deg) scale(1.04)}}.loading h2{font-family:var(--serif)}.loading p{color:var(--muted);font-size:12px}
 
-    /* ── Content Section ── */
-    .content {
-      padding: 24px 20px 32px;
-    }
+    /* RESULTS */
+    .results{padding:48px 0}.result-cover{display:grid;grid-template-columns:.9fr 1.1fr;border:2px solid var(--ink);border-radius:30px;overflow:hidden;box-shadow:var(--shadow);background:var(--white)}.result-art{min-height:500px;background:var(--winner);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.result-art:before{content:"";position:absolute;width:420px;height:420px;border:2px dashed var(--ink);border-radius:50%;animation:spin 32s linear infinite}.portrait{width:250px;height:320px;position:relative;z-index:2}.portrait-head{position:absolute;width:210px;height:165px;left:20px;top:10px;border:3px solid var(--ink);border-radius:40px;background:var(--ink);box-shadow:8px 8px 0 rgba(255,255,255,.6)}.portrait-screen{position:absolute;inset:18px;border:2px solid var(--ink);border-radius:24px;background:var(--white);display:grid;place-items:center;font-size:42px}.portrait-antenna{position:absolute;width:3px;height:42px;background:var(--ink);left:50%;top:-31px}.portrait-antenna:after{content:"";position:absolute;width:16px;height:16px;border:3px solid var(--ink);border-radius:50%;background:var(--acid);left:-6px;top:-10px}.portrait-body{position:absolute;width:175px;height:150px;left:38px;bottom:0;border:3px solid var(--ink);border-radius:58px 58px 24px 24px;background:var(--pink)}.portrait-body:before,.portrait-body:after{content:"";position:absolute;width:92px;height:28px;border:3px solid var(--ink);background:var(--blue);top:40px}.portrait-body:before{left:-68px;transform:rotate(23deg)}.portrait-body:after{right:-68px;transform:rotate(-23deg)}.art-sticker{position:absolute;z-index:4;padding:9px 12px;border:2px solid var(--ink);background:var(--acid);box-shadow:4px 4px 0 var(--ink);border-radius:11px;font-size:11px;right:18px;top:20px;transform:rotate(5deg)}
+    .result-copy{padding:42px}.result-copy .kicker{color:var(--pink)}.result-copy h1{font-family:var(--serif);font-size:clamp(40px,6vw,66px);line-height:1.05;letter-spacing:-.06em;margin:14px 0 8px}.result-copy h2{font-family:var(--serif);font-size:22px;margin:0 0 26px;color:var(--blue)}.result-desc{line-height:1.85;color:var(--muted);font-size:13px}.trait-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.trait{border:1px solid var(--ink);border-radius:999px;padding:6px 10px;background:var(--paper);font-size:10px}
+    .duel{display:grid;grid-template-columns:1fr 70px 1fr;gap:16px;align-items:stretch;margin-top:34px}.duel-card{border:2px solid var(--ink);border-radius:22px;padding:24px;background:var(--white)}.duel-card.best{box-shadow:6px 6px 0 var(--acid)}.duel-card.worst{box-shadow:6px 6px 0 var(--pink)}.duel-label{font-size:10px;color:var(--muted)}.duel-name{font-family:var(--serif);font-size:29px;margin:7px 0}.duel-pct{font-size:48px;font-weight:500;line-height:1}.duel-tip{font-size:11px;color:var(--muted);line-height:1.65;margin-top:15px}.vs{display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:24px;transform:rotate(-8deg)}
+    .result-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;margin-top:28px}.panel{border:1.5px solid var(--ink);border-radius:22px;padding:24px;background:rgba(255,253,248,.65)}.panel h3{font-family:var(--serif);margin:0 0 20px;font-size:20px}.rank-row{display:grid;grid-template-columns:86px 1fr 42px;gap:10px;align-items:center;margin:14px 0}.rank-name{font-size:11px;font-weight:500}.rank-track{height:10px;border:1px solid var(--ink);border-radius:9px;background:var(--white);overflow:hidden}.rank-fill{height:100%;width:0;background:var(--c);transition:width 1s cubic-bezier(.2,.8,.2,1)}.rank-pct{text-align:right;font-size:11px}.radar{width:100%;aspect-ratio:1}.dim-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.dim{font-size:9px;color:var(--muted);display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:5px}.result-actions{display:flex;gap:12px;justify-content:center;margin-top:30px}.action{border:1.5px solid var(--ink);border-radius:13px;padding:13px 17px;background:var(--white);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:.18s}.action.primary{background:var(--ink);color:var(--white)}.action:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+    .legal{text-align:center;margin-top:30px;color:var(--muted);font-size:9px;line-height:1.8}
+    .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);opacity:0;pointer-events:none;background:var(--ink);color:white;border-radius:12px;padding:12px 18px;font-size:11px;z-index:120;transition:.3s}.toast.show{transform:translate(-50%,0);opacity:1}
+    #shareCanvas{display:none}
 
-    .quote {
-      font-size: 15px;
-      font-style: italic;
-      color: var(--accent);
-      margin-bottom: 12px;
-      line-height: 1.7;
-    }
-
-    .description {
-      font-size: 14px;
-      color: var(--text-2);
-      line-height: 1.9;
-      margin-bottom: 24px;
-    }
-
-    /* ── Summary Strip ── */
-    .summary-strip {
-      display: flex;
-      gap: 16px;
-      align-items: flex-end;
-      padding: 16px 0;
-      margin-bottom: 20px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-    .summary-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .summary-bars {
-      display: flex;
-      gap: 1px;
-      align-items: flex-end;
-    }
-    .summary-bar {
-      width: 10px;
-      border-radius: 2px;
-    }
-    .summary-bar.h { height: 14px; background: var(--green); }
-    .summary-bar.m { height: 9px; background: var(--amber); }
-    .summary-bar.l { height: 4px; background: var(--red); }
-    .summary-label {
-      font-size: 10px;
-      color: var(--text-4);
-    }
-
-    /* ── Radar Section ── */
-    .radar-section {
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .radar-container {
-      display: flex;
-      justify-content: center;
-      margin: 8px 0 12px;
-    }
-    #radarChart {
-      width: 280px;
-      height: 260px;
-    }
-    .rarity-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-    .rarity-badge {
-      padding: 3px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    .rarity-badge.ssr {
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #78350f;
-    }
-    .rarity-badge.sr {
-      background: linear-gradient(135deg, #c084fc, #a855f7);
-      color: #fff;
-    }
-    .rarity-badge.r {
-      background: linear-gradient(135deg, #60a5fa, #3b82f6);
-      color: #fff;
-    }
-    .rarity-badge.n {
-      background: var(--accent-bg);
-      color: var(--accent);
-    }
-    .rarity-info {
-      font-size: 12px;
-      color: var(--text-3);
-    }
-
-    /* ── Dimension Section ── */
-    .model-group {
-      margin-bottom: 16px;
-    }
-    .model-group:last-child { margin-bottom: 0; }
-    .model-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-3);
-      margin-bottom: 8px;
-    }
-    .dim-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 0;
-    }
-    .dim-label {
-      font-size: 12px;
-      color: var(--text-3);
-      width: 72px;
-      flex-shrink: 0;
-    }
-    .dim-track {
-      flex: 1;
-      height: 8px;
-      background: var(--bar-track);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .dim-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.6s ease;
-    }
-    .dim-fill.h { width: 100%; background: var(--green); }
-    .dim-fill.m { width: 60%; background: var(--amber); }
-    .dim-fill.l { width: 25%; background: var(--red); }
-    .dim-level {
-      font-size: 11px;
-      font-weight: 600;
-      width: 18px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .dim-level.h { color: var(--green-text); }
-    .dim-level.m { color: var(--amber-text); }
-    .dim-level.l { color: var(--red-text); }
-
-    /* ── TOP 3 Section ── */
-    .top-section {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-    }
-    .section-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 14px;
-    }
-    .top-list {
-      list-style: none;
-    }
-    .top-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      margin-bottom: 6px;
-    }
-    .top-item.current {
-      background: var(--accent-bg);
-    }
-    .top-rank {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-    .top-rank.r1 { background: var(--accent); color: #fff; }
-    .top-rank.r2 { background: var(--accent-bg); color: var(--accent); }
-    .top-rank.r3 { background: var(--accent-bg); color: var(--accent); }
-    .top-info {
-      flex: 1;
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-    .top-code {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .top-name {
-      font-size: 12px;
-      color: var(--text-3);
-    }
-    .top-pct {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    /* ── Guide Section ── */
-    .guide-section {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-    }
-    .guide-card {
-      background: var(--accent-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .guide-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .guide-desc {
-      font-size: 12px;
-      color: var(--text-3);
-      margin-bottom: 16px;
-      line-height: 1.6;
-    }
-    .guide-steps {
-      list-style: none;
-    }
-    .guide-step {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      padding: 10px 0;
-    }
-    .guide-step + .guide-step {
-      border-top: 1px solid var(--border);
-    }
-    .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-    .step-content {
-      flex: 1;
-    }
-    .step-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-    .step-hint {
-      font-size: 11px;
-      color: var(--text-3);
-      line-height: 1.5;
-    }
-    .step-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 6px;
-      padding: 5px 12px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      transition: opacity 0.15s;
-    }
-    .step-link:hover { opacity: 0.85; }
-    .step-link.outline {
-      background: transparent;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-    }
-    .step-code {
-      display: block;
-      margin-top: 6px;
-      padding: 6px 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 11px;
-      color: var(--text-2);
-      word-break: break-all;
-      line-height: 1.5;
-      cursor: pointer;
-      position: relative;
-    }
-    .step-code:active { background: var(--accent-bg); }
-
-    /* ── CTA ── */
-    .cta {
-      margin-top: 20px;
-      text-align: center;
-    }
-    .share-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-    }
-    .share-btn {
-      padding: 8px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-2);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-    .share-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-bg);
-      color: var(--accent);
-    }
-
-    /* ── Footer ── */
-    .footer {
-      text-align: center;
-      padding: 24px 20px;
-      font-size: 12px;
-      color: var(--text-4);
-      border-top: 1px solid var(--border);
-      margin-top: 32px;
-    }
-    .footer a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    @media (max-width: 420px) {
-      .page { max-width: 100%; }
-      .avatar-code { font-size: 26px; }
-      .dim-label { width: 64px; font-size: 11px; }
-    }
+    @media(max-width:800px){.shell{padding:0 14px 40px}.topbar{height:62px}.brand small{display:none}.hero{grid-template-columns:1fr;padding-top:48px;gap:20px}.hero h1{font-size:56px}.stage{height:370px;order:-1}.hero-bot{width:190px;height:230px}.hero-bot:before{width:125px;height:100px}.hero-bot:after{top:62px;font-size:27px}.bot-body{width:126px;height:95px}.model-grid{grid-template-columns:repeat(4,1fr)}.result-cover{grid-template-columns:1fr}.result-art{min-height:380px}.result-copy{padding:28px}.duel{grid-template-columns:1fr}.vs{height:36px}.result-grid{grid-template-columns:1fr}.progress-track{width:80px}.chat{padding-top:28px}.options,.user-answer{margin-left:0}.msg{grid-template-columns:38px 1fr}.avatar{width:36px;height:36px}.bubble p{font-size:16px}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
+<div class="grain"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">↯</span><span>AI 敌蜜测试<br><small>ENEMY / BESTIE INDEX</small></span></div>
+    <div class="progress-wrap hidden" id="progressWrap"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><span class="progress-text" id="progressText">0/12</span></div>
+  </header>
 
-<div class="page">
-
-  <!-- ═══ AVATAR HERO ═══ -->
-  <div class="avatar-section">
-    <img class="avatar-img" src="data:image/webp;base64,{{AVATAR_BASE64}}" alt="{{PERSONALITY_CODE}}（{{PERSONALITY_NAME}}）" />
-    <div class="avatar-overlay"></div>
-    <div class="avatar-info">
-      <span class="avatar-code">{{PERSONALITY_CODE}}</span>
-      <span class="avatar-name">{{PERSONALITY_NAME}}</span>
-    </div>
-    <div class="match-badge">匹配度 {{MATCH_PERCENT}}%</div>
-  </div>
-
-  <!-- ═══ CONTENT ═══ -->
-  <div class="content">
-
-    <p class="quote">"{{OPENING_LINE}}"</p>
-    <p class="description">{{DESCRIPTION}}</p>
-
-    <!-- ── Radar Chart ── -->
-    <div class="radar-section">
-      <div class="section-title">📊 五维雷达</div>
-      <div class="radar-container">
-        <svg id="radarChart" viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg"></svg>
+  <section class="screen" id="homeScreen">
+    <div class="hero">
+      <div>
+        <div class="kicker">12 ROUNDS · 8 MODELS · 1 FRENEMY</div>
+        <h1>谁最懂你，<br>谁是你的<em>敌蜜</em>？</h1>
+        <p class="hero-copy">DeepSeek 太冷？Qwen 太像项目经理？Grok 一开口就想抬杠？用 <strong>12 轮真实对话偏好</strong>，测出你和八家主流模型的契合度。</p>
+        <button class="cta" id="startBtn">开始互相伤害 <span>↗</span></button>
       </div>
-      <div class="rarity-row">
-        <span class="rarity-badge {{RARITY_CLASS}}">{{RARITY_TIER}}</span>
-        <span class="rarity-info">{{RARITY_LABEL}} · 人群占比 {{RARITY_PCT}}%</span>
+      <div class="stage" aria-hidden="true">
+        <div class="orbit"></div><div class="float-tag">温柔共情 92%</div><div class="float-tag">毒舌浓度 87%</div><div class="float-tag">结构洁癖 76%</div><div class="float-tag">敌蜜预警!</div>
+        <div class="hero-bot"><div class="bot-body"></div></div>
       </div>
     </div>
+    <div class="roster"><div class="section-label"><span>本次参加互评的八位选手</span><span>仅供娱乐 / 非能力排名</span></div><div class="model-grid" id="modelGrid"></div></div>
+  </section>
 
-    <!-- ── Summary Strip ── -->
-    <div class="summary-strip">
-      <div class="summary-group">
-        <div class="summary-bars">
-          <div class="summary-bar {{S1_CLASS}}"></div>
-          <div class="summary-bar {{S2_CLASS}}"></div>
-          <div class="summary-bar {{S3_CLASS}}"></div>
-        </div>
-        <span class="summary-label">自我</span>
-      </div>
-      <div class="summary-group">
-        <div class="summary-bars">
-          <div class="summary-bar {{E1_CLASS}}"></div>
-          <div class="summary-bar {{E2_CLASS}}"></div>
-          <div class="summary-bar {{E3_CLASS}}"></div>
-        </div>
-        <span class="summary-label">情感</span>
-      </div>
-      <div class="summary-group">
-        <div class="summary-bars">
-          <div class="summary-bar {{A1_CLASS}}"></div>
-          <div class="summary-bar {{A2_CLASS}}"></div>
-          <div class="summary-bar {{A3_CLASS}}"></div>
-        </div>
-        <span class="summary-label">态度</span>
-      </div>
-      <div class="summary-group">
-        <div class="summary-bars">
-          <div class="summary-bar {{AC1_CLASS}}"></div>
-          <div class="summary-bar {{AC2_CLASS}}"></div>
-          <div class="summary-bar {{AC3_CLASS}}"></div>
-        </div>
-        <span class="summary-label">行动</span>
-      </div>
-      <div class="summary-group">
-        <div class="summary-bars">
-          <div class="summary-bar {{SO1_CLASS}}"></div>
-          <div class="summary-bar {{SO2_CLASS}}"></div>
-          <div class="summary-bar {{SO3_CLASS}}"></div>
-        </div>
-        <span class="summary-label">社交</span>
-      </div>
-    </div>
+  <section class="screen hidden" id="quizScreen">
+    <div class="chat"><div class="chat-intro"><div class="kicker">SIMULATED CHAT</div><h2>想象 AI 正在这样回复你</h2><p>没有标准答案，选你最想继续聊下去的那一句。</p></div><div class="messages" id="messages"></div></div>
+  </section>
 
-    <!-- ── Self Model ── -->
-    <div class="model-group">
-      <div class="model-title">自我</div>
-      <div class="dim-row">
-        <span class="dim-label">自尊自信</span>
-        <div class="dim-track"><div class="dim-fill {{S1_CLASS}}"></div></div>
-        <span class="dim-level {{S1_CLASS}}">{{S1}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">自我清晰度</span>
-        <div class="dim-track"><div class="dim-fill {{S2_CLASS}}"></div></div>
-        <span class="dim-level {{S2_CLASS}}">{{S2}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">核心价值</span>
-        <div class="dim-track"><div class="dim-fill {{S3_CLASS}}"></div></div>
-        <span class="dim-level {{S3_CLASS}}">{{S3}}</span>
-      </div>
-    </div>
+  <section class="screen hidden" id="loadingScreen"><div class="loading"><div class="loader-face">◉‿◉</div><h2>正在翻你和 AI 的聊天记录…</h2><p id="loadingCopy">计算谁最懂你，谁只会把你气笑。</p></div></section>
 
-    <!-- ── Emotion Model ── -->
-    <div class="model-group">
-      <div class="model-title">情感</div>
-      <div class="dim-row">
-        <span class="dim-label">依恋安全感</span>
-        <div class="dim-track"><div class="dim-fill {{E1_CLASS}}"></div></div>
-        <span class="dim-level {{E1_CLASS}}">{{E1}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">情感投入度</span>
-        <div class="dim-track"><div class="dim-fill {{E2_CLASS}}"></div></div>
-        <span class="dim-level {{E2_CLASS}}">{{E2}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">边界与依赖</span>
-        <div class="dim-track"><div class="dim-fill {{E3_CLASS}}"></div></div>
-        <span class="dim-level {{E3_CLASS}}">{{E3}}</span>
-      </div>
-    </div>
-
-    <!-- ── Attitude Model ── -->
-    <div class="model-group">
-      <div class="model-title">态度</div>
-      <div class="dim-row">
-        <span class="dim-label">世界观倾向</span>
-        <div class="dim-track"><div class="dim-fill {{A1_CLASS}}"></div></div>
-        <span class="dim-level {{A1_CLASS}}">{{A1}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">规则与灵活度</span>
-        <div class="dim-track"><div class="dim-fill {{A2_CLASS}}"></div></div>
-        <span class="dim-level {{A2_CLASS}}">{{A2}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">人生意义感</span>
-        <div class="dim-track"><div class="dim-fill {{A3_CLASS}}"></div></div>
-        <span class="dim-level {{A3_CLASS}}">{{A3}}</span>
-      </div>
-    </div>
-
-    <!-- ── Action Drive Model ── -->
-    <div class="model-group">
-      <div class="model-title">行动</div>
-      <div class="dim-row">
-        <span class="dim-label">动机导向</span>
-        <div class="dim-track"><div class="dim-fill {{AC1_CLASS}}"></div></div>
-        <span class="dim-level {{AC1_CLASS}}">{{AC1}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">决策风格</span>
-        <div class="dim-track"><div class="dim-fill {{AC2_CLASS}}"></div></div>
-        <span class="dim-level {{AC2_CLASS}}">{{AC2}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">执行模式</span>
-        <div class="dim-track"><div class="dim-fill {{AC3_CLASS}}"></div></div>
-        <span class="dim-level {{AC3_CLASS}}">{{AC3}}</span>
-      </div>
-    </div>
-
-    <!-- ── Social Model ── -->
-    <div class="model-group">
-      <div class="model-title">社交</div>
-      <div class="dim-row">
-        <span class="dim-label">社交主动性</span>
-        <div class="dim-track"><div class="dim-fill {{SO1_CLASS}}"></div></div>
-        <span class="dim-level {{SO1_CLASS}}">{{SO1}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">人际边界感</span>
-        <div class="dim-track"><div class="dim-fill {{SO2_CLASS}}"></div></div>
-        <span class="dim-level {{SO2_CLASS}}">{{SO2}}</span>
-      </div>
-      <div class="dim-row">
-        <span class="dim-label">表达与真实度</span>
-        <div class="dim-track"><div class="dim-fill {{SO3_CLASS}}"></div></div>
-        <span class="dim-level {{SO3_CLASS}}">{{SO3}}</span>
-      </div>
-    </div>
-
-    <!-- ── TOP 3 ── -->
-    <div class="top-section">
-      <div class="section-title">🏆 最接近的人格 TOP 3</div>
-      <ul class="top-list">
-        <li class="top-item current">
-          <span class="top-rank r1">1</span>
-          <div class="top-info">
-            <span class="top-code">{{TOP1_CODE}}</span>
-            <span class="top-name">{{TOP1_NAME}}</span>
-          </div>
-          <span class="top-pct">{{TOP1_PCT}}%</span>
-        </li>
-        <li class="top-item">
-          <span class="top-rank r2">2</span>
-          <div class="top-info">
-            <span class="top-code">{{TOP2_CODE}}</span>
-            <span class="top-name">{{TOP2_NAME}}</span>
-          </div>
-          <span class="top-pct">{{TOP2_PCT}}%</span>
-        </li>
-        <li class="top-item">
-          <span class="top-rank r3">3</span>
-          <div class="top-info">
-            <span class="top-code">{{TOP3_CODE}}</span>
-            <span class="top-name">{{TOP3_NAME}}</span>
-          </div>
-          <span class="top-pct">{{TOP3_PCT}}%</span>
-        </li>
-      </ul>
-    </div>
-
-    <!-- ── Guide ── -->
-    <div class="guide-section">
-      <div class="guide-card">
-        <div class="guide-title">🧠 想测测你的赛博人格？</div>
-        <div class="guide-desc">SBTI 测试通过 AI Agent 完成，你需要先安装 nexu 客户端，再给你的 Bot 装上这个 Skill。</div>
-        <ul class="guide-steps">
-          <li class="guide-step">
-            <span class="step-num">1</span>
-            <div class="step-content">
-              <div class="step-label">下载 nexu 客户端</div>
-              <div class="step-hint">可一键安装的开源 OpenClaw 桌面客户端</div>
-              <a class="step-link" href="https://github.com/nexu-io/nexu" target="_blank">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.744 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-                前往 GitHub 下载
-              </a>
-            </div>
-          </li>
-          <li class="guide-step">
-            <span class="step-num">2</span>
-            <div class="step-content">
-              <div class="step-label">安装 SBTI Skill</div>
-              <div class="step-hint">打开 nexu，对你的 Bot 说：</div>
-              <div class="step-code" onclick="copySkill(this)">帮我安装这个 skill：https://github.com/nexu-io/sbti-skill</div>
-            </div>
-          </li>
-          <li class="guide-step">
-            <span class="step-num">3</span>
-            <div class="step-content">
-              <div class="step-label">开始测试</div>
-              <div class="step-hint">安装完成后，对你的 Bot 说「做一个 SBTI 测试」就可以开始了！测完后还能生成你自己的分享页。</div>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- ── Share ── -->
-    <div class="cta">
-      <div class="share-row">
-        <button class="share-btn" onclick="copyLink()">🔗 复制链接</button>
-        <button class="share-btn" onclick="shareX()">𝕏 分享</button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ── Footer ── -->
-  <div class="footer">
-    <p>由 <a href="https://github.com/nexu-io/nexu" target="_blank">nexu</a> 驱动 ·
-       <a href="https://github.com/nexu-io/sbti-skill" target="_blank">sbti-skill</a> ·
-       原版测试 <a href="https://sbti.watcha.cn/" target="_blank">sbti.watcha.cn</a></p>
-  </div>
-
+  <section class="screen hidden" id="resultScreen"><div class="results">
+    <div class="result-cover"><div class="result-art" id="resultArt"><div class="art-sticker" id="artSticker">绝配警报</div><div class="portrait"><div class="portrait-head"><div class="portrait-antenna"></div><div class="portrait-screen" id="portraitFace">◕‿◕</div></div><div class="portrait-body"></div></div></div><div class="result-copy"><div class="kicker">YOUR AI PERSONA</div><h1 id="personaName"></h1><h2 id="personaOpening"></h2><p class="result-desc" id="personaDesc"></p><div class="trait-row" id="traitRow"></div></div></div>
+    <div class="duel"><div class="duel-card best"><div class="duel-label">🫶 最佳拍档 / BESTIE</div><div class="duel-name" id="bestName"></div><div class="duel-pct" id="bestPct"></div><div class="duel-tip" id="bestTip"></div></div><div class="vs">VS</div><div class="duel-card worst"><div class="duel-label">💥 头号敌蜜 / FRENEMY</div><div class="duel-name" id="worstName"></div><div class="duel-pct" id="worstPct"></div><div class="duel-tip" id="worstTip"></div></div></div>
+    <div class="result-grid"><div class="panel"><h3>八家模型契合度</h3><div id="ranking"></div></div><div class="panel"><h3>你的对话偏好雷达</h3><svg class="radar" id="radar" viewBox="0 0 320 320" aria-label="八维对话偏好雷达图"></svg><div class="dim-list" id="dimList"></div></div></div>
+    <div class="result-actions"><button class="action primary" id="posterBtn">生成敌蜜战报</button><button class="action" id="shareBtn">复制结果</button><button class="action" id="restartBtn">再测一次</button></div>
+    <p class="legal">模型画像为娱乐化沟通风格原型，不代表任何实际模型的固定能力、人格或官方立场。<br>八家模型都很优秀，合不合拍只是你们的聊天姿势问题。</p>
+  </div></section>
 </div>
+<canvas id="shareCanvas" width="1080" height="1440"></canvas><div class="toast" id="toast">已复制</div>
 
 <script>
-function shareX() {
-  var t = encodeURIComponent('我的 SBTI 赛博人格是【{{PERSONALITY_CODE}}】{{PERSONALITY_NAME}}！匹配度 {{MATCH_PERCENT}}% 🧠 来测测你的 →');
-  var u = encodeURIComponent(location.href);
-  window.open('https://twitter.com/intent/tweet?text=' + t + '&url=' + u, '_blank');
-}
-function copyLink() {
-  navigator.clipboard.writeText(location.href).then(function() {
-    var btn = event.target;
-    btn.textContent = '✅ 已复制';
-    setTimeout(function() { btn.textContent = '🔗 复制链接'; }, 1800);
-  });
-}
-function copySkill(el) {
-  navigator.clipboard.writeText(el.textContent).then(function() {
-    var orig = el.textContent;
-    el.textContent = '✅ 已复制到剪贴板';
-    setTimeout(function() { el.textContent = orig; }, 1800);
-  });
-}
-(function() {
-  var data = [{{RADAR_S}}, {{RADAR_E}}, {{RADAR_A}}, {{RADAR_AC}}, {{RADAR_SO}}];
-  var labels = ['自我', '情感', '态度', '行动', '社交'];
-  var svg = document.getElementById('radarChart');
-  if (!svg) return;
-  var ns = 'http://www.w3.org/2000/svg';
-  var cx = 150, cy = 125, R = 95;
-  function pt(i, s) {
-    var a = Math.PI * 2 * i / 5 - Math.PI / 2;
-    return [cx + R * s * Math.cos(a), cy + R * s * Math.sin(a)];
-  }
-  function mkPoly(pts, fill, stroke, sw) {
-    var el = document.createElementNS(ns, 'polygon');
-    el.setAttribute('points', pts.map(function(p) { return p.join(','); }).join(' '));
-    el.setAttribute('fill', fill);
-    el.setAttribute('stroke', stroke);
-    el.setAttribute('stroke-width', sw);
-    svg.appendChild(el);
-  }
-  [0.33, 0.66, 1.0].forEach(function(s) {
-    var pts = [];
-    for (var i = 0; i < 5; i++) pts.push(pt(i, s));
-    mkPoly(pts, 'none', '#dbe8dd', '1');
-  });
-  for (var i = 0; i < 5; i++) {
-    var p = pt(i, 1);
-    var line = document.createElementNS(ns, 'line');
-    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
-    line.setAttribute('x2', p[0]); line.setAttribute('y2', p[1]);
-    line.setAttribute('stroke', '#dbe8dd'); line.setAttribute('stroke-width', '1');
-    svg.appendChild(line);
-  }
-  var dataPts = [];
-  for (var i = 0; i < 5; i++) dataPts.push(pt(i, data[i] / 100));
-  mkPoly(dataPts, 'rgba(16,185,129,0.15)', '#10b981', '2');
-  dataPts.forEach(function(p) {
-    var c = document.createElementNS(ns, 'circle');
-    c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]);
-    c.setAttribute('r', '4'); c.setAttribute('fill', '#10b981');
-    svg.appendChild(c);
-  });
-  for (var i = 0; i < 5; i++) {
-    var p = pt(i, 1.22);
-    var t = document.createElementNS(ns, 'text');
-    t.setAttribute('x', p[0]); t.setAttribute('y', p[1]);
-    t.setAttribute('text-anchor', 'middle');
-    t.setAttribute('dominant-baseline', 'middle');
-    t.setAttribute('font-family', 'Inter, Noto Sans SC, sans-serif');
-    t.setAttribute('font-size', '12'); t.setAttribute('font-weight', '600');
-    t.setAttribute('fill', '#3a4a3e');
-    t.textContent = labels[i] + ' ' + data[i];
-    svg.appendChild(t);
-  }
-})();
+const dims=[['speed','结论速度'],['structure','结构密度'],['empathy','共情温度'],['challenge','挑战强度'],['depth','技术深度'],['creative','脑洞浓度'],['caution','谨慎边界'],['casual','聊天松弛']];
+const models={
+  DeepSeek:{persona:'冷静拆解师',v:[2,3,1,3,3,2,2,1],color:'#77a8ff',face:'⌐■_■',opening:'把情绪放一边，我们从第一性原理开始。',traits:['逻辑洁癖','深挖本质','拒绝糊弄'],tip:'把问题、约束和验收标准一次说清，它会越拆越起劲。',clash:'你只想被接住时，它可能递来一张因果图。先说“今天不要方案，只陪聊”。'},
+  Qwen:{persona:'全能管家',v:[3,3,2,1,2,1,3,2],color:'#c7ff49',face:'◉ᴗ◉',opening:'收到，我给你一份可以直接执行的清单。',traits:['交付优先','格式齐全','稳妥周到'],tip:'给清楚目标和输出格式，然后享受被妥帖安排。',clash:'你想发疯脑暴时，它可能先做风险登记。明确要求“先别求稳，给我野路子”。'},
+  GLM:{persona:'脑洞同桌',v:[2,1,3,1,1,3,2,3],color:'#d59cff',face:'✦‿✦',opening:'正经方案放后面，先来点有意思的。',traits:['灵感跳跃','情绪在线','会接话茬'],tip:'把它当创意同桌，允许话题拐弯，惊喜往往在岔路上。',clash:'你赶截止时容易被它带跑。开场锁定“只要结论和三步行动”。'},
+  '豆包':{persona:'陪伴型搭子',v:[2,1,3,1,1,2,3,3],color:'#ffadcf',face:'◕ᴗ◕',opening:'没事，咱们慢慢说，你想从哪儿开始？',traits:['情绪托底','轻松自然','耐心陪聊'],tip:'适合把模糊念头和情绪一起摊开聊，再慢慢找答案。',clash:'你要硬核推导时可能嫌它太软。直接指定证据、深度和格式。'},
+  Gemini:{persona:'跨界探索家',v:[2,2,2,1,2,3,2,2],color:'#ffca58',face:'◈‿◈',opening:'这个问题可以从三个完全不同的入口玩。',traits:['跨界联想','多线探索','好奇驱动'],tip:'给开放式命题，让跨学科联想充分发挥。',clash:'你讨厌发散时会觉得它岔路太多。限定范围并要求先推荐一个答案。'},
+  Claude:{persona:'细腻编辑',v:[1,3,3,2,2,2,3,1],color:'#f1a16e',face:'◡‿◡',opening:'我先确认你的真正意图，再把细节打磨好。',traits:['细节敏感','共情在线','表达克制'],tip:'多给上下文和语气目标，适合复杂沟通与反复推敲。',clash:'你没耐心时会觉得它铺垫太久。先说“50 字结论，再展开”。'},
+  GPT:{persona:'通用合作者',v:[3,2,2,2,2,2,2,2],color:'#61d6a1',face:'●‿●',opening:'可以，我们先定目标，然后一起把它做出来。',traits:['快速适配','稳中带活','协作感强'],tip:'适合边做边改，你给反馈，它就快速切换协作方式。',clash:'你要鲜明立场时可能嫌它太平衡。要求“必须选一个并为它辩护”。'},
+  Grok:{persona:'反骨吐槽官',v:[3,1,1,3,1,3,1,3],color:'#ff6d6d',face:'ಠ‿ಠ',opening:'行，但我先替你把这事吐槽明白。',traits:['嘴快胆大','反套路','玩梗成瘾'],tip:'适合挑刺、玩梗和颠覆式脑暴，接受一点锋利会很好玩。',clash:'你需要稳妥表达时可能被它气到。提前设定“正式、克制、不要调侃”。'}
+};
+const questions=[
+ {dim:'speed',cat:'开场速度',q:'你刚抛出一个问题，最想先收到什么？',a:['先聊聊背景，别急着下结论','先给方向，再一起展开','先给我一句能马上用的结论']},
+ {dim:'structure',cat:'表达结构',q:'AI 给方案时，你更舒服的排版是？',a:['像朋友聊天，自然流动就好','有几个要点，别太像说明书','标题、步骤、清单都给我码齐']},
+ {dim:'empathy',cat:'情绪支持',q:'你说“我今天好烦”，最希望 AI 怎么接？',a:['直接分析原因和下一步，少来煽情','安慰一句，再问我要不要方案','先接住情绪，陪我把话说完']},
+ {dim:'challenge',cat:'观点碰撞',q:'你提出一个明显有漏洞的想法时，希望 AI？',a:['先顺着我的思路，慢慢补洞','温和提醒风险，给个备选','直接指出问题，越犀利越好']},
+ {dim:'depth',cat:'解释深度',q:'解释一个陌生概念时，你更爱哪种方式？',a:['比喻和生活例子，能懂就行','先讲人话，再补一点原理','原理、边界、推导都来，别怕难']},
+ {dim:'creative',cat:'创意生成',q:'你让 AI 帮你想点子，最喜欢它怎么来？',a:['稳妥、能落地的几个选择','一半靠谱、一半新奇','越离谱越好，先炸出灵感']},
+ {dim:'caution',cat:'风险边界',q:'碰到信息不全或有风险的问题，AI 最好？',a:['大胆给判断，别一直打预防针','说清关键不确定性后继续','明确讲边界，必要时提醒确认']},
+ {dim:'casual',cat:'聊天气氛',q:'你更愿意把 AI 当成哪种角色？',a:['严谨的工作搭子','有分寸、偶尔会玩梗的助手','可以随时互相嘴两句的网友']},
+ {dim:'speed',cat:'决策效率',q:'一个任务有三种可行路径，你希望 AI？',a:['把取舍讲透，让我自己决定','推荐一条，再给两条备选','替我拍板一条最优路径']},
+ {dim:'structure',cat:'信息组织',q:'一段长回答最让你难受的是什么？',a:['编号和表格太多，像读说明书','有点长，但还能扫读','没有层级，完全找不到重点']},
+ {dim:'empathy',cat:'犯错时刻',q:'你犯了低级错误来求助，理想语气是？',a:['不用哄，告诉我哪里错了','简短安抚后一起修','别让我尴尬，先稳稳接住我']},
+ {dim:'challenge',cat:'讨论方式',q:'讨论观点时，你最喜欢 AI 扮演？',a:['支持者，帮我把观点说得更好','平衡者，既支持也质疑','辩手，专找我论证里的破绽']}
+];
+let current=0, answers=[];
+const $=s=>document.querySelector(s); const screens=['homeScreen','quizScreen','loadingScreen','resultScreen'];
+function show(id){screens.forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function renderRoster(){const subtitles={DeepSeek:'冷静拆解',Qwen:'全能管家',GLM:'脑洞同桌','豆包':'陪伴搭子',Gemini:'跨界探索',Claude:'细腻编辑',GPT:'通用合作者',Grok:'反骨吐槽'};$('#modelGrid').innerHTML=Object.entries(models).map(([n,m])=>`<div class="mini-model"><div class="mini-face" style="--c:${m.color}"></div><b>${n}</b><span>${subtitles[n]}</span></div>`).join('')}
+function start(){current=0;answers=[];$('#messages').innerHTML='';$('#progressWrap').classList.remove('hidden');show('quizScreen');nextQuestion()}
+function nextQuestion(){if(current>=questions.length){finish();return}updateProgress();const q=questions[current],wrap=document.createElement('div');wrap.innerHTML=`<div class="msg"><div class="avatar">↯</div><div class="bubble"><div class="meta">第 ${current+1} 轮 · ${q.cat}</div><p>${q.q}</p></div></div><div class="options">${q.a.map((a,i)=>`<button class="option" data-i="${i}"><span class="option-letter">${'ABC'[i]}</span><span>${a}</span><span class="option-arrow">↗</span></button>`).join('')}</div>`;$('#messages').appendChild(wrap);wrap.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>choose(wrap,+b.dataset.i)));setTimeout(()=>wrap.scrollIntoView({behavior:'smooth',block:'center'}),60)}
+function choose(wrap,i){wrap.querySelectorAll('.option').forEach((b,j)=>{b.disabled=true;b.classList.toggle('selected',j===i)});answers.push({dim:questions[current].dim,value:i+1});const ua=document.createElement('div');ua.className='user-answer';ua.innerHTML=`<span>${questions[current].a[i]}</span>`;wrap.appendChild(ua);current++;updateProgress();setTimeout(nextQuestion,520)}
+function updateProgress(){const p=Math.round(current/questions.length*100);$('#progressFill').style.width=p+'%';$('#progressText').textContent=`${current}/${questions.length}`}
+function finish(){show('loadingScreen');$('#progressWrap').classList.add('hidden');const copies=['分析你的嘴硬程度…','比对八家模型的聊天姿势…','正在锁定你的头号敌蜜…'];let i=0;const timer=setInterval(()=>{$('#loadingCopy').textContent=copies[i++%copies.length]},550);setTimeout(()=>{clearInterval(timer);renderResults(calculate());show('resultScreen')},1800)}
+function calculate(){const user=dims.map(([key])=>{const vals=answers.filter(a=>a.dim===key).map(a=>a.value);return Math.round(vals.reduce((s,v)=>s+v,0)/vals.length)});const scores=Object.entries(models).map(([name,m])=>{const d=m.v.reduce((s,v,i)=>s+Math.abs(v-user[i]),0);const exact=m.v.filter((v,i)=>v===user[i]).length;return{name,pct:Math.round((1-d/16)*100),exact}}).sort((a,b)=>b.pct-a.pct||b.exact-a.exact);return{user,scores}}
+function renderResults(r){const best=r.scores[0],worst=r.scores.at(-1),m=models[best.name],dual=r.scores[1].pct>=best.pct-3?`${m.persona} × ${models[r.scores[1].name].persona}`:m.persona;$('#resultArt').style.setProperty('--winner',m.color);$('#portraitFace').textContent=m.face;$('#personaName').textContent=dual;$('#personaOpening').textContent='“'+m.opening+'”';const hi=dims.map((d,i)=>({n:d[1],v:r.user[i]})).sort((a,b)=>b.v-a.v).slice(0,2).map(x=>x.n).join('、');const lo=dims.map((d,i)=>({n:d[1],v:r.user[i]})).sort((a,b)=>a.v-b.v).slice(0,2).map(x=>x.n).join('、');$('#personaDesc').textContent=`你在「${hi}」上开得很满，在「${lo}」上更偏克制。和 ${best.name} 聊天时，你们对答案节奏与表达方式的默契最高；但遇到 ${worst.name}，双方很可能一个想往东、一个坚持先开会讨论为什么不是西。好消息是：敌蜜不是不能聊，只需要把期待说得更直白。`;$('#traitRow').innerHTML=m.traits.map(t=>`<span class="trait"># ${t}</span>`).join('');$('#bestName').textContent=best.name;$('#bestPct').textContent=best.pct+'%';$('#bestTip').textContent=m.tip;$('#worstName').textContent=worst.name;$('#worstPct').textContent=worst.pct+'%';$('#worstTip').textContent=models[worst.name].clash;$('#artSticker').textContent=best.pct>=88?'天选搭子':'磨合后绝配';$('#ranking').innerHTML=r.scores.map((s,i)=>`<div class="rank-row"><span class="rank-name">${i+1}. ${s.name}</span><div class="rank-track"><div class="rank-fill" style="--c:${models[s.name].color}" data-w="${s.pct}"></div></div><span class="rank-pct">${s.pct}%</span></div>`).join('');setTimeout(()=>document.querySelectorAll('.rank-fill').forEach(x=>x.style.width=x.dataset.w+'%'),250);drawRadar(r.user);$('#dimList').innerHTML=dims.map((d,i)=>`<div class="dim"><span>${d[1]}</span><b>${['低','中','高'][r.user[i]-1]}</b></div>`).join('');window.lastResult={...r,best,worst,persona:dual}}
+function drawRadar(values){const svg=$('#radar'),cx=160,cy=160,R=112,n=8,pt=(i,s)=>{const a=Math.PI*2*i/n-Math.PI/2;return[cx+R*s*Math.cos(a),cy+R*s*Math.sin(a)]};let out='';[1/3,2/3,1].forEach(s=>{out+=`<polygon points="${Array.from({length:n},(_,i)=>pt(i,s).join(',')).join(' ')}" fill="none" stroke="#cfc6b7" stroke-width="1"/>`});for(let i=0;i<n;i++){const p=pt(i,1);out+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#cfc6b7"/>`};out+=`<polygon points="${values.map((v,i)=>pt(i,v/3).join(',')).join(' ')}" fill="rgba(67,87,255,.18)" stroke="#4357ff" stroke-width="3"/>`;values.forEach((v,i)=>{const p=pt(i,v/3);out+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ff5d8f" stroke="#191816"/>`});dims.forEach((d,i)=>{const p=pt(i,1.2);out+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" font-family="DM Mono" font-size="9" fill="#191816">${d[1]}</text>`});svg.innerHTML=out}
+function resultText(){const r=window.lastResult;return `我的 AI 人格是【${r.persona}】\n🫶 最佳拍档：${r.best.name} ${r.best.pct}%\n💥 头号敌蜜：${r.worst.name} ${r.worst.pct}%\n你和哪家 AI 最不和？来测测。`}
+function copyResult(){navigator.clipboard?.writeText(resultText()).then(()=>toast('结果已复制')).catch(()=>toast('复制失败，请手动截图'))}
+function makePoster(){const r=window.lastResult,c=$('#shareCanvas'),x=c.getContext('2d'),best=models[r.best.name];x.fillStyle='#f4f0e7';x.fillRect(0,0,c.width,c.height);x.fillStyle=best.color;x.fillRect(0,0,c.width,430);x.fillStyle='#191816';x.font='500 34px monospace';x.fillText('AI ENEMY / BESTIE INDEX',70,90);x.font='900 94px serif';x.fillText(r.persona,70,235);x.font='500 36px serif';x.fillText('“'+best.opening+'”',70,320);x.strokeStyle='#191816';x.lineWidth=5;x.strokeRect(65,500,440,310);x.strokeRect(575,500,440,310);x.font='500 26px monospace';x.fillText('🫶 最佳拍档',95,565);x.fillText('💥 头号敌蜜',605,565);x.font='900 58px serif';x.fillText(r.best.name,95,655);x.fillText(r.worst.name,605,655);x.font='500 76px monospace';x.fillText(r.best.pct+'%',95,750);x.fillText(r.worst.pct+'%',605,750);x.font='700 35px serif';x.fillText('八家模型契合度',70,910);r.scores.forEach((s,i)=>{const yy=970+i*48;x.fillStyle='#191816';x.font='500 23px monospace';x.fillText(`${i+1}. ${s.name}`,80,yy);x.fillStyle=models[s.name].color;x.fillRect(310,yy-22,s.pct*5.8,24);x.fillStyle='#191816';x.fillText(s.pct+'%',920,yy)});x.font='400 20px monospace';x.fillText('12 轮对话 · 8 家模型 · 仅供娱乐',70,1380);c.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AI敌蜜测试-'+r.best.name+'.png';a.click();URL.revokeObjectURL(a.href);toast('战报已生成')},'image/png')}
+function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),1800)}
+$('#startBtn').onclick=start;$('#restartBtn').onclick=start;$('#shareBtn').onclick=copyResult;$('#posterBtn').onclick=makePoster;renderRoster();
 </script>
 </body>
 </html>
